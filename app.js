@@ -345,6 +345,26 @@
     if (dir && gate(dir, t)) e.preventDefault();
   });
 
+  /* an eased scroll: slow start, quick middle, soft landing. Any wheel, touch or key stops it. */
+  var graf = 0;
+  function glide(y) {
+    cancelAnimationFrame(graf);
+    var y0 = window.scrollY, d = y - y0;
+    if (Math.abs(d) < 2) return;
+    var ms = Math.min(1400, Math.max(700, Math.abs(d) * 0.55)), t0 = 0;
+    var ease = function (p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+    var stop = function () { cancelAnimationFrame(graf); graf = 0; off(); };
+    var off = function () { removeEventListener('wheel', stop); removeEventListener('touchstart', stop); removeEventListener('keydown', stop); };
+    addEventListener('wheel', stop, { passive: true }); addEventListener('touchstart', stop, { passive: true }); addEventListener('keydown', stop);
+    var step = function (now) {
+      if (!t0) t0 = now;
+      var p = Math.min(1, (now - t0) / ms);
+      window.scrollTo({ top: y0 + d * ease(p), behavior: 'instant' });
+      if (p < 1) graf = requestAnimationFrame(step); else { graf = 0; off(); }
+    };
+    graf = requestAnimationFrame(step);
+  }
+
   /* links inside the page cut straight to their place instead of scrolling through the zoom */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
@@ -358,7 +378,7 @@
     if (id !== 'projects' && id !== 'contact' && y < zTop && window.scrollY < zTop) {
       if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
       t.focus({ preventScroll: true });
-      window.scrollTo({ top: y, behavior: 'smooth' });
+      glide(y);
       history.replaceState(null, '', '#' + id);
       return;
     }
