@@ -39,8 +39,7 @@
     'qa-audit': { name: 'QA audit: my old resume site', alt: 'QA audit report', shots: 3, blurb: 'A manual QA and usability audit I ran on my previous online resume, written up like a client report.',
       facts: [['Problem', 'I wanted an honest outside look at the site before using it for freelance work.'], ['My part', 'Ran 10 checks on navigation, layout, accessibility, privacy and metadata, and wrote each finding with steps and a fix.'], ['Result', '5 checks passed. 3 medium and 2 low findings, each with a fix.']],
       tags: ['Manual QA', 'Accessibility', 'WCAG 2.2'], links: [R('Read the report (PDF)', 'qa-audit.pdf')] },
-    'more': { name: 'More on GitHub', alt: '', shots: 0, blurb: 'BookBot, a Python text analyzer from Boot.dev, plus other course work and experiments.',
-      facts: [], tags: ['Python'], links: [G('https://github.com/Ryle-Tan', 'All my code on GitHub')] }
+    'more': { name: 'More on GitHub', alt: '', shots: 0, blurb: '', facts: [], tags: [], links: [], home: 'https://github.com/Ryle-Tan' }
   };
   var pv = $('pv'), flip = false;
   function icon(name) { var i = document.createElement('i'); i.className = 'lg'; i.setAttribute('aria-hidden', 'true'); i.style.setProperty('--i', 'url(icons/' + name + '.svg)'); return i; }
@@ -69,14 +68,15 @@
       }
       pick(1);
     } else {
-      shot.appendChild(icon('github'));
+      var gh = document.createElement('a'); gh.className = 'ghbox'; gh.href = p.home; gh.target = '_blank'; gh.rel = 'noopener';
+      gh.setAttribute('aria-label', 'All my code on GitHub (opens in a new tab)'); gh.appendChild(icon('github')); shot.appendChild(gh);
     }
     var facts = $('pvFacts'); facts.replaceChildren();
     p.facts.forEach(function (f) { var dt = document.createElement('dt'); dt.textContent = f[0]; var dd = document.createElement('dd'); dd.textContent = f[1]; facts.appendChild(dt); facts.appendChild(dd); });
     facts.hidden = !p.facts.length;
     var note = $('pvNote'); note.textContent = p.note || ''; note.hidden = !p.note;
     $('pvName').textContent = p.name;
-    $('pvBlurb').textContent = p.blurb;
+    $('pvBlurb').textContent = p.blurb; $('pvBlurb').hidden = !p.blurb;
     var tags = $('pvTags'); tags.replaceChildren();
     p.tags.forEach(function (t) {
       var s = document.createElement('span'); s.className = 't';
@@ -84,6 +84,7 @@
       if (k) { var i = icon(k[0]); i.style.color = k[1]; s.appendChild(i); }
       s.appendChild(document.createTextNode(t)); tags.appendChild(s);
     });
+    tags.hidden = !p.tags.length;
     var links = $('pvLinks'); links.replaceChildren();
     p.links.forEach(function (l) {
       var a = document.createElement('a'); a.className = 'ib'; a.href = l.href;
@@ -97,7 +98,7 @@
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     pv.scrollTop = 0;
-    flip = !flip; pv.className = 'pv ' + (flip ? 'b' : 'a');
+    flip = !flip; pv.className = 'pv ' + (flip ? 'b' : 'a') + (p.shots ? '' : ' solo');
   }
   document.querySelectorAll('.fold').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.folder); if (window.innerWidth < 1001) requestAnimationFrame(function () { var dk = el.desk; var to = Math.min(dk.scrollHeight - dk.clientHeight, dk.scrollTop + document.querySelector('.folders').getBoundingClientRect().bottom - dk.getBoundingClientRect().top - 12); dk.scrollTo({ top: to, behavior: reduce ? 'auto' : 'smooth' }); }); }); });
   show('cyb-tracker');
@@ -372,7 +373,7 @@
   /* ---------- background grid bends around the pointer ---------- */
   (function () {
     if (!fine) return;
-    var hosts = ['.hpin', '.about', '.xbg', '.contact'].map(function (q) { return document.querySelector(q); }).filter(Boolean);
+    var hosts = ['.hpin', '.about', '.xbg', '.pin', '.contact'].map(function (q) { return document.querySelector(q); }).filter(Boolean);
     if (!hosts.length || !window.IntersectionObserver) return;
     document.documentElement.classList.add('fxgrid');
     var G = 36, R = 100, dpr = Math.min(2, window.devicePixelRatio || 1), items = [];
