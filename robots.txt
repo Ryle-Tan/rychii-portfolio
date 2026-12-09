@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://online-resume-tawny-phi.vercel.app/sitemap.xml
+Sitemap: https://rychii.vercel.app/sitemap.xml
