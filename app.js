@@ -353,6 +353,15 @@
     if (!t) return;
     e.preventDefault();
     var y = id === 'projects' ? deskY() : id === 'top' ? 0 : t.getBoundingClientRect().top + window.scrollY;
+    /* above the projects zoom (hero, about, experience) a plain smooth scroll reads better than the dark cut */
+    var zTop = el.zoom.offsetTop;
+    if (id !== 'projects' && id !== 'contact' && y < zTop && window.scrollY < zTop) {
+      if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+      t.focus({ preventScroll: true });
+      window.scrollTo({ top: y, behavior: 'smooth' });
+      history.replaceState(null, '', '#' + id);
+      return;
+    }
     cut(y, function () {
       if (id === 'projects') { if (!booting) boot(); locked = true; lockY = y; }
       if (id === 'contact') { el.contact.classList.remove('enter'); void el.contact.offsetWidth; el.contact.classList.add('enter'); }
